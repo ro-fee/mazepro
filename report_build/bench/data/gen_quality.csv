@@ -1,0 +1,5 @@
+algo,path_len,dead_ends,junctions,avg_branches,unique_ratio,steps
+DFS,314.20,42.15,39.58,1.998,1.000,799.0
+Kruskal,113.10,122.03,104.72,1.998,1.000,399.0
+Divide,148.60,104.90,93.58,1.998,1.000,399.0
+BranchBound,81.30,108.97,97.92,1.998,1.000,400.0

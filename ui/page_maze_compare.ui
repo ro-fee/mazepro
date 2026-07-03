@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>page_maze_compare</class>
+ <widget class="QWidget" name="page_maze_compare">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>960</width><height>720</height></rect>
+  </property>
+  <property name="windowTitle"><string>算法对比</string></property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <property name="spacing"><number>8</number></property>
+   <property name="leftMargin"><number>8</number></property>
+   <property name="topMargin"><number>8</number></property>
+   <property name="rightMargin"><number>8</number></property>
+   <property name="bottomMargin"><number>8</number></property>
+   <!-- Top bar -->
+   <item>
+    <layout class="QHBoxLayout" name="topBar">
+     <item><widget class="QPushButton" name="btn_back"><property name="minimumSize"><size><width>80</width><height>30</height></size></property><property name="maximumSize"><size><width>80</width><height>30</height></size></property><property name="text"><string>← 返回</string></property></widget></item>
+     <item><spacer name="spacer_top"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+     <item><widget class="QLabel" name="label_size"><property name="minimumSize"><size><width>200</width><height>30</height></size></property><property name="text"><string>迷宫尺寸：15×15</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+    </layout>
+   </item>
+   <!-- 4 Thumbnails row -->
+   <item>
+    <layout class="QHBoxLayout" name="thumbRow">
+     <property name="spacing"><number>8</number></property>
+     <!-- Divide -->
+     <item>
+      <widget class="QGroupBox" name="group_divide">
+       <property name="title"><string>分治法</string></property>
+       <layout class="QVBoxLayout" name="divLayout">
+        <item><widget class="MazeGridWidget" name="widget_thumb_0" native="true"><property name="minimumSize"><size><width>180</width><height>180</height></size></property></widget></item>
+        <item><widget class="QLabel" name="label_info_0"><property name="minimumSize"><size><width>0</width><height>22</height></size></property><property name="text"><string>未生成</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+        <item><widget class="QPushButton" name="btn_detail_0"><property name="minimumSize"><size><width>0</width><height>30</height></size></property><property name="text"><string>详情</string></property></widget></item>
+       </layout>
+      </widget>
+     </item>
+     <!-- Greedy -->
+     <item>
+      <widget class="QGroupBox" name="group_greedy">
+       <property name="title"><string>贪心(MST)</string></property>
+       <layout class="QVBoxLayout" name="greedyLayout">
+        <item><widget class="MazeGridWidget" name="widget_thumb_1" native="true"><property name="minimumSize"><size><width>180</width><height>180</height></size></property></widget></item>
+        <item><widget class="QLabel" name="label_info_1"><property name="minimumSize"><size><width>0</width><height>22</height></size></property><property name="text"><string>未生成</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+        <item><widget class="QPushButton" name="btn_detail_1"><property name="minimumSize"><size><width>0</width><height>30</height></size></property><property name="text"><string>详情</string></property></widget></item>
+       </layout>
+      </widget>
+     </item>
+     <!-- Backtrack -->
+     <item>
+      <widget class="QGroupBox" name="group_backtrack">
+       <property name="title"><string>回溯(DFS)</string></property>
+       <layout class="QVBoxLayout" name="btLayout">
+        <item><widget class="MazeGridWidget" name="widget_thumb_2" native="true"><property name="minimumSize"><size><width>180</width><height>180</height></size></property></widget></item>
+        <item><widget class="QLabel" name="label_info_2"><property name="minimumSize"><size><width>0</width><height>22</height></size></property><property name="text"><string>未生成</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+        <item><widget class="QPushButton" name="btn_detail_2"><property name="minimumSize"><size><width>0</width><height>30</height></size></property><property name="text"><string>详情</string></property></widget></item>
+       </layout>
+      </widget>
+     </item>
+     <!-- Branch Bound -->
+     <item>
+      <widget class="QGroupBox" name="group_branchBound">
+       <property name="title"><string>分支限界(BFS)</string></property>
+       <layout class="QVBoxLayout" name="bbLayout">
+        <item><widget class="MazeGridWidget" name="widget_thumb_3" native="true"><property name="minimumSize"><size><width>180</width><height>180</height></size></property></widget></item>
+        <item><widget class="QLabel" name="label_info_3"><property name="minimumSize"><size><width>0</width><height>22</height></size></property><property name="text"><string>未生成</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+        <item><widget class="QPushButton" name="btn_detail_3"><property name="minimumSize"><size><width>0</width><height>30</height></size></property><property name="text"><string>详情</string></property></widget></item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <!-- Compare + Connectivity row -->
+   <item>
+    <layout class="QHBoxLayout" name="cmpRow">
+     <property name="spacing"><number>10</number></property>
+     <item>
+      <widget class="QGroupBox" name="group_compare">
+       <property name="title"><string>对比分析</string></property>
+       <layout class="QVBoxLayout" name="cmpLayout">
+        <item>
+         <widget class="QTableWidget" name="table_compare">
+          <property name="minimumSize"><size><width>0</width><height>160</height></size></property>
+          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+          <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+          <attribute name="verticalHeaderDefaultSectionSize"><number>30</number></attribute>
+          <row><property name="text"><string/></property></row>
+          <row><property name="text"><string/></property></row>
+          <row><property name="text"><string/></property></row>
+          <row><property name="text"><string/></property></row>
+          <column><property name="text"><string>算法</string></property></column>
+          <column><property name="text"><string>时间复杂度</string></property></column>
+          <column><property name="text"><string>空间复杂度</string></property></column>
+          <column><property name="text"><string>分支度</string></property></column>
+          <column><property name="text"><string>路径长度</string></property></column>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="group_connectivity">
+       <property name="title"><string>连通性验证</string></property>
+       <layout class="QVBoxLayout" name="connLayout">
+        <item>
+         <widget class="QTableWidget" name="table_connectivity">
+          <property name="minimumSize"><size><width>0</width><height>160</height></size></property>
+          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+          <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+          <attribute name="verticalHeaderDefaultSectionSize"><number>30</number></attribute>
+          <row><property name="text"><string/></property></row>
+          <row><property name="text"><string/></property></row>
+          <row><property name="text"><string/></property></row>
+          <row><property name="text"><string/></property></row>
+          <column><property name="text"><string>算法</string></property></column>
+          <column><property name="text"><string>无孤立区域</string></property></column>
+          <column><property name="text"><string>唯一通路</string></property></column>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <!-- Bottom bar -->
+   <item>
+    <layout class="QHBoxLayout" name="bottomBar">
+     <item><widget class="QLabel" name="label_bestTitle"><property name="minimumSize"><size><width>140</width><height>40</height></size></property><property name="text"><string>推荐最佳迷宫：</string></property></widget></item>
+     <item><widget class="QComboBox" name="combo_bestMaze"><property name="minimumSize"><size><width>150</width><height>35</height></size></property><item><property name="text"><string>分治法</string></property></item><item><property name="text"><string>贪心(MST)</string></property></item><item><property name="text"><string>回溯(DFS)</string></property></item><item><property name="text"><string>分支限界(BFS)</string></property></item></widget></item>
+     <item><widget class="QLabel" name="label_reason"><property name="minimumSize"><size><width>280</width><height>40</height></size></property><property name="text"><string>分支度较高，路径适中，挑战性最佳</string></property></widget></item>
+     <item><spacer name="spacer_bottom"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+     <item><widget class="QPushButton" name="btn_confirm"><property name="minimumSize"><size><width>140</width><height>45</height></size></property><property name="text"><string>选定此迷宫</string></property></widget></item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>MazeGridWidget</class><extends>QWidget</extends><header>ui/widgets/maze_grid_widget.h</header><container>1</container></customwidget>
+ </customwidgets>
+ <resources/><connections/>
+</ui>

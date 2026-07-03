@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>page_boss_battle</class>
+ <widget class="QWidget" name="page_boss_battle">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>960</width><height>720</height></rect></property>
+  <property name="windowTitle"><string>BOSS设计</string></property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <property name="spacing"><number>8</number></property>
+   <property name="leftMargin"><number>8</number></property>
+   <property name="topMargin"><number>8</number></property>
+   <property name="rightMargin"><number>8</number></property>
+   <property name="bottomMargin"><number>8</number></property>
+   <!-- Top bar -->
+   <item>
+    <layout class="QHBoxLayout" name="topBar">
+     <item><widget class="QPushButton" name="btn_back"><property name="minimumSize"><size><width>80</width><height>30</height></size></property><property name="maximumSize"><size><width>80</width><height>30</height></size></property><property name="text"><string>← 返回</string></property></widget></item>
+     <item><spacer name="spacer_top"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+    </layout>
+   </item>
+   <!-- BOSS参数 + Skills row -->
+   <item>
+    <layout class="QHBoxLayout" name="configRow">
+     <property name="spacing"><number>10</number></property>
+     <item>
+      <widget class="QGroupBox" name="group_bossParams">
+       <property name="title"><string>BOSS参数</string></property>
+       <property name="minimumSize"><size><width>420</width><height>0</height></size></property>
+       <layout class="QVBoxLayout" name="bossParamLayout">
+        <property name="spacing"><number>6</number></property>
+        <item>
+         <layout class="QHBoxLayout" name="bossBtnRow">
+          <item><widget class="QPushButton" name="btn_addBoss"><property name="minimumSize"><size><width>80</width><height>30</height></size></property><property name="text"><string>添加BOSS</string></property></widget></item>
+          <item><widget class="QPushButton" name="btn_deleteBoss"><property name="minimumSize"><size><width>80</width><height>30</height></size></property><property name="text"><string>删除BOSS</string></property></widget></item>
+          <item><spacer name="spacer_boss"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QTableWidget" name="table_bosses">
+          <property name="minimumSize"><size><width>0</width><height>150</height></size></property>
+          <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>1</verstretch></sizepolicy></property>
+          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+          <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+          <attribute name="verticalHeaderDefaultSectionSize"><number>30</number></attribute>
+          <column><property name="text"><string>名称</string></property></column>
+          <column><property name="text"><string>血量</string></property></column>
+         </widget>
+        </item>
+        <item>
+         <layout class="QGridLayout" name="sharedParamsGrid">
+          <property name="spacing"><number>6</number></property>
+          <item row="0" column="0"><widget class="QLabel" name="label_roundLimit"><property name="text"><string>最少回合数：</string></property></widget></item>
+          <item row="0" column="1"><widget class="QSpinBox" name="spin_roundLimit"><property name="minimum"><number>1</number></property><property name="maximum"><number>9999</number></property><property name="value"><number>20</number></property></widget></item>
+          <item row="1" column="0"><widget class="QLabel" name="label_coinConsumption"><property name="text"><string>复活金币：</string></property></widget></item>
+          <item row="1" column="1"><widget class="QSpinBox" name="spin_coinConsumption"><property name="minimum"><number>1</number></property><property name="maximum"><number>99999</number></property><property name="value"><number>5</number></property></widget></item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="group_skills">
+       <property name="title"><string>AI玩家技能设置</string></property>
+       <layout class="QVBoxLayout" name="skillLayout">
+        <property name="spacing"><number>6</number></property>
+        <item>
+         <layout class="QHBoxLayout" name="skillBtnRow">
+          <item><widget class="QPushButton" name="btn_addSkill"><property name="minimumSize"><size><width>80</width><height>30</height></size></property><property name="text"><string>添加技能</string></property></widget></item>
+          <item><widget class="QPushButton" name="btn_deleteSkill"><property name="minimumSize"><size><width>80</width><height>30</height></size></property><property name="text"><string>删除技能</string></property></widget></item>
+          <item><spacer name="spacer_skill"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QTableWidget" name="table_skills">
+          <property name="minimumSize"><size><width>0</width><height>150</height></size></property>
+          <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>1</verstretch></sizepolicy></property>
+          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+          <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+          <attribute name="verticalHeaderDefaultSectionSize"><number>30</number></attribute>
+          <column><property name="text"><string>技能名称</string></property></column>
+          <column><property name="text"><string>伤害</string></property></column>
+          <column><property name="text"><string>冷却回合</string></property></column>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <!-- Calculate + Export buttons row -->
+   <item>
+    <layout class="QHBoxLayout" name="calcRow">
+     <item><spacer name="spacer_calcL"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+     <item><widget class="QPushButton" name="btn_calculate"><property name="minimumSize"><size><width>260</width><height>50</height></size></property><property name="text"><string>计算最优策略（分支限界）</string></property></widget></item>
+     <item><widget class="QPushButton" name="btn_exportBoss"><property name="minimumSize"><size><width>150</width><height>50</height></size></property><property name="text"><string>导出BOSS配置</string></property></widget></item>
+     <item><spacer name="spacer_calcR"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+    </layout>
+   </item>
+   <!-- Multi-boss output -->
+   <item>
+    <widget class="QGroupBox" name="group_output">
+     <property name="title"><string>多BOSS策略输出</string></property>
+     <layout class="QVBoxLayout" name="outputLayout">
+      <property name="spacing"><number>6</number></property>
+      <item><widget class="QLabel" name="label_minRounds"><property name="minimumSize"><size><width>0</width><height>24</height></size></property><property name="text"><string>（1）最少回合数：--</string></property></widget></item>
+      <item>
+       <layout class="QHBoxLayout" name="seqTitleRow">
+        <item><widget class="QLabel" name="label_seqTitle"><property name="text"><string>（2）最优技能序列：</string></property></widget></item>
+       </layout>
+      </item>
+      <item><widget class="QTextEdit" name="text_skillSequence"><property name="readOnly"><bool>true</bool></property><property name="minimumSize"><size><width>0</width><height>80</height></size></property></widget></item>
+      <item>
+       <layout class="QHBoxLayout" name="suggestRow">
+        <item><widget class="QLabel" name="label_suggested"><property name="text"><string>（3）建议限定回合数：</string></property></widget></item>
+        <item><widget class="QSpinBox" name="spin_suggestedRounds"><property name="minimum"><number>1</number></property><property name="maximum"><number>9999</number></property><property name="value"><number>20</number></property></widget></item>
+        <item><widget class="QLabel" name="label_revive"><property name="text"><string>复活所需金币数：</string></property></widget></item>
+        <item><widget class="QSpinBox" name="spin_reviveCost"><property name="minimum"><number>1</number></property><property name="maximum"><number>99999</number></property><property name="value"><number>5</number></property></widget></item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/><connections/>
+</ui>

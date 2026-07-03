@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>page_play_test</class>
+ <widget class="QWidget" name="page_play_test">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>960</width><height>720</height></rect>
+  </property>
+  <property name="windowTitle"><string>游玩测试</string></property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <property name="spacing"><number>6</number></property>
+   <property name="leftMargin"><number>8</number></property>
+   <property name="topMargin"><number>8</number></property>
+   <property name="rightMargin"><number>8</number></property>
+   <property name="bottomMargin"><number>8</number></property>
+   <!-- Top bar -->
+   <item>
+    <layout class="QHBoxLayout" name="topBar">
+     <item><widget class="QPushButton" name="btn_back"><property name="minimumSize"><size><width>80</width><height>30</height></size></property><property name="maximumSize"><size><width>80</width><height>30</height></size></property><property name="text"><string>← 返回</string></property></widget></item>
+     <item><spacer name="spacer_top"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+    </layout>
+   </item>
+   <!-- Explore area: Maze + Controls -->
+   <item>
+    <layout class="QHBoxLayout" name="exploreRow">
+     <property name="spacing"><number>10</number></property>
+     <item>
+      <widget class="MazeGridWidget" name="widget_gameMaze" native="true">
+       <property name="minimumSize"><size><width>450</width><height>450</height></size></property>
+       <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>1</horstretch><verstretch>1</verstretch></sizepolicy></property>
+      </widget>
+     </item>
+     <item>
+      <layout class="QVBoxLayout" name="controlCol">
+       <property name="spacing"><number>8</number></property>
+       <item><widget class="QLabel" name="label_position"><property name="minimumSize"><size><width>0</width><height>30</height></size></property><property name="text"><string>位置：(0, 0)</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+       <item>
+        <layout class="QGridLayout" name="grid_dpad">
+         <item row="0" column="1"><widget class="QPushButton" name="btn_moveUp"><property name="minimumSize"><size><width>45</width><height>45</height></size></property><property name="maximumSize"><size><width>45</width><height>45</height></size></property><property name="text"><string>W</string></property></widget></item>
+         <item row="1" column="0"><widget class="QPushButton" name="btn_moveLeft"><property name="minimumSize"><size><width>45</width><height>45</height></size></property><property name="maximumSize"><size><width>45</width><height>45</height></size></property><property name="text"><string>A</string></property></widget></item>
+         <item row="1" column="1"><widget class="QPushButton" name="btn_moveDown"><property name="minimumSize"><size><width>45</width><height>45</height></size></property><property name="maximumSize"><size><width>45</width><height>45</height></size></property><property name="text"><string>S</string></property></widget></item>
+         <item row="1" column="2"><widget class="QPushButton" name="btn_moveRight"><property name="minimumSize"><size><width>45</width><height>45</height></size></property><property name="maximumSize"><size><width>45</width><height>45</height></size></property><property name="text"><string>D</string></property></widget></item>
+        </layout>
+       </item>
+       <item><spacer name="spacer_dpad"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint"><size><width>20</width><height>20</height></size></property></spacer></item>
+       <item><widget class="QPushButton" name="btn_fogToggle"><property name="minimumSize"><size><width>130</width><height>35</height></size></property><property name="text"><string>战争迷雾</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+       <item><widget class="QPushButton" name="btn_showAll"><property name="minimumSize"><size><width>130</width><height>35</height></size></property><property name="text"><string>显示全图</string></property></widget></item>
+       <item><widget class="QPushButton" name="btn_aiAuto"><property name="minimumSize"><size><width>130</width><height>40</height></size></property><property name="text"><string>AI自动走最优路径</string></property></widget></item>
+      </layout>
+     </item>
+    </layout>
+   </item>
+   <!-- Status bar -->
+   <item>
+    <layout class="QHBoxLayout" name="statusRow">
+     <item><widget class="QLabel" name="label_hp"><property name="text"><string>HP: 50/50</string></property></widget></item>
+     <item><widget class="QLabel" name="label_coins"><property name="text"><string>金币: 0</string></property></widget></item>
+     <item><widget class="QLabel" name="label_steps"><property name="text"><string>步数: 0</string></property></widget></item>
+     <item><spacer name="spacer_status"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+    </layout>
+   </item>
+   <!-- Event log -->
+   <item>
+    <widget class="QGroupBox" name="group_eventLog">
+     <property name="title"><string>事件日志</string></property>
+     <layout class="QVBoxLayout" name="logLayout">
+      <item>
+       <widget class="QTextEdit" name="text_eventLog">
+        <property name="readOnly"><bool>true</bool></property>
+        <property name="styleSheet"><string notr="true">background: #1E1E1E; color: #CCCCCC;</string></property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>MazeGridWidget</class><extends>QWidget</extends><header>ui/widgets/maze_grid_widget.h</header><container>1</container></customwidget>
+ </customwidgets>
+ <resources/><connections/>
+</ui>

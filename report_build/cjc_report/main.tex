@@ -1,0 +1,395 @@
+% !TeX program = pdfLaTeX  |  编码：UTF-8
+% MazeGame —— 《计算机学报》(CjC) 格式课程设计论文
+% 说明：沿用官方 CjC.cls（版式不变）；正文用 CJKutf8 + gbsn，保证 Overleaf/TeXLive 直接编译。
+\documentclass[10.5pt,compsoc]{CjC}
+\usepackage{CJKutf8}          % UTF-8 中文（配合 gbsn/gkai 字体，Overleaf 自带）
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{url}
+\usepackage{color,xcolor}
+\usepackage[noadjust]{cite}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\graphicspath{{figures/}}
+
+% 中文伪代码关键字与图表标题（含中文，故移至 CJK 环境内设置）
+\renewcommand{\thealgorithm}{\arabic{algorithm}}
+
+% 简单页眉（UTF-8 中文），避免官方 GBK 页眉在 Overleaf 乱码
+\headoddname{\begin{CJK}{UTF8}{gbsn}\zihao{5-}MazeGame：算法驱动的迷宫探险游戏设计与实验分析\end{CJK}}
+\headevenname{\begin{CJK}{UTF8}{gbsn}\zihao{5-}计\quad 算\quad 机\quad 学\quad 报\end{CJK}}
+
+\setlength\parindent{2em}
+
+\begin{document}
+\begin{CJK*}{UTF8}{gbsn}
+\thispagestyle{plain}
+\pagestyle{CjCheadings}
+
+% 伪代码中文关键字与算法标题（CJK 环境已激活）
+\floatname{algorithm}{算法}
+\renewcommand{\algorithmicrequire}{\textbf{输入：}}
+\renewcommand{\algorithmicensure}{\textbf{输出：}}
+
+% ================= 题名 / 作者 / 摘要（横跨双栏）=================
+\twocolumn[{%
+\begin{center}
+{\zihao{2}\bf MazeGame：算法驱动的迷宫探险游戏中\\多种经典算法的设计与实验分析}\\[3mm]
+{\zihao{3} 刘禹豪（33\%）\quad 祁震淼（34\%）\quad 李益同（33\%）}\\[2mm]
+{\zihao{6} （东北大学 计算机科学与工程学院，沈阳市）}
+\end{center}
+
+\vskip 3mm
+\noindent{\zihao{5-}
+\textbf{摘\quad 要}\quad
+本文以一款基于 C++17 与 Qt6 开发的迷宫探险游戏 MazeGame 为载体，系统地设计、实现并实验分析了六种经典算法。迷宫生成方面，在统一的抽象基类下实现了回溯法（深度优先搜索）、贪心法（随机化 Kruskal 结合并查集）、分治法与分支限界法（随机生长树）四种算法；路径规划方面，利用完美迷宫为树的性质提出一种树形动态规划方法：经广度优先遍历建树、标记起点到终点的唯一主干道后，仅需一趟后序遍历即可求解带金币与陷阱的最优收益路径；博弈求解方面，将“当前 Boss、剩余血量、各技能冷却”编码为状态，采用带乐观下界剪枝的状态空间广度优先搜索，求解依次击败多个 Boss 的最少回合策略。本文给出了每种算法的伪代码、时间与空间复杂度推导及创新点，并在统一环境下实测了生成耗时、迷宫结构特征、树形动态规划求解耗时以及状态空间搜索的规模。实验表明：四种生成算法均能在毫秒级生成规模达 81$\times$81 的迷宫且各具鲜明的结构特征；所提树形动态规划仅需一趟后序遍历即达线性时间 $O(V)$；状态空间搜索的规模为多项式级，其扩展结点数相比朴素技能序列穷举低三个数量级以上。
+\par}
+
+\vskip 2mm
+\noindent{\zihao{5-}
+\textbf{关键词}\quad 迷宫生成；深度优先搜索；最小生成树；并查集；动态规划；分支限界；算法可视化\par}
+
+\vskip 2mm
+\noindent{\zihao{5-}\textbf{中图法分类号}\quad TP301.6\par}
+\vskip 6mm
+}]
+% __APPEND_BODY__
+% ================= 1 引言 =================
+\section{引言}
+迷宫的生成与求解是算法教学与研究中的经典问题，它将图论、搜索、贪心、分治、动态规划与分支限界等多种算法思想统一于同一可视化载体，兼具理论价值与工程趣味。一方面，迷宫生成本质上是在网格图上构造一棵生成树或带环连通子图，不同的构造策略会显著影响迷宫的结构特征（主干长度、分支密度、死胡同数量）；另一方面，在带有收益（金币）与惩罚（陷阱）的迷宫上进行路径规划，以及在回合制战斗中求解最优技能释放序列，又分别对应动态规划与状态空间搜索这两类重要的优化算法。
+
+本文以自主开发的迷宫探险游戏 MazeGame 为载体，完整实现并实验分析上述算法。系统使用 C++17 语言与 Qt6 框架，采用面向对象与分层架构设计。本文的主要工作与贡献如下：
+
+（1）在统一的抽象基类下实现四种迷宫生成算法——回溯法（DFS）、贪心法（随机化 Kruskal）、分治法与分支限界法（随机生长树），并给出各自的伪代码、复杂度分析与结构特征实测对比；
+
+（2）针对带金币与陷阱的最优收益路径问题，利用完美迷宫为树的结构提出一种树形动态规划方法：经 BFS 建树并标记主干道后，一趟后序遍历即可确定各分叉侧枝的取舍，区别于经典的“只能向右/下”网格 DP；
+
+（3）针对依次击败多个 Boss 的最少回合策略问题，将“当前 Boss、剩余血量、各技能冷却”编码为状态，采用带乐观下界剪枝的状态空间 BFS 求解，并通过实验量化其相对朴素穷举的规模优势；
+
+（4）在统一环境下对六种算法进行真实测量，以图表形式给出实验数据与分析。
+
+本文后续组织如下：第 2 节介绍系统总体架构；第 3 节详述四种迷宫生成算法；第 4 节讨论树形动态规划路径规划与状态空间搜索博弈求解；第 5 节给出实验与分析；第 6 节总结全文。
+
+% ================= 2 系统总体架构 =================
+\section{系统总体架构}
+MazeGame 采用分层架构，将界面、数据、算法与渲染解耦，各层职责如下：
+
+\textbf{（1）算法抽象层。} 抽象基类 \texttt{Maze} 以纯虚函数 \texttt{generate()} 与 \texttt{algorithmName()} 统一四种生成算法的接口，并封装连通性判定 \texttt{isConnected()}、唯一通路判定 \texttt{hasUniquePath()}、最短路径长度 \texttt{computePathLength()} 与平均分支度 \texttt{countBranches()} 等公共工具方法。网格以二维枚举矩阵 \texttt{CellType} 存储（墙、通路、起点、终点、金币、陷阱、Boss 共七种取值）。
+
+\textbf{（2）数据中枢层。} 单例类 \texttt{MazeManager} 作为全局数据仓库，持有四套迷宫对象、动态规划结果、Boss 配置与结果以及玩家状态，并通过 Qt 信号机制通知界面刷新，自身不承担算法计算。
+
+\textbf{（3）渲染层。} 自定义控件 \texttt{MazeGridWidget} 重写 \texttt{paintEvent}，用单个 \texttt{QPainter} 依据 \texttt{CellType} 直接填充像素网格，支持普通、动态规划、游玩与缩略图四种绘制模式，实现算法过程的逐帧动画回放。
+
+\textbf{（4）界面层。} \texttt{MainWindow} 以 \texttt{QStackedWidget} 承载迷宫生成、多算法对比、资源规划、Boss 配置与交互游玩等页面，通过信号完成页面路由。
+
+为记录生成过程以支持动画，基类在每一步关键操作后调用 \texttt{addStep()} 保存当前整张网格的快照，快照序列即构成可回放的生成动画。
+% __APPEND_GEN__
+% ================= 3 迷宫生成算法 =================
+\section{迷宫生成算法}
+本节介绍四种迷宫生成算法。它们均继承自 \texttt{Maze} 基类，迷宫格点布置在奇数坐标上、相邻格相距 2，中间的偶数坐标为待打通的墙；生成结果均为一棵覆盖全部格点的生成树（完美迷宫）。设迷宫边长为 $n$，则格点总数与格子总数均为 $O(n^2)$。
+
+\subsection{回溯法（深度优先搜索）}
+\textbf{算法原理.}\quad 从起始格出发，随机打乱四个方向后依次尝试：若某方向相邻格未访问，则打通中间的墙并递归深入；当四周均已访问时回溯到上一格。本实现直接借助系统函数调用栈完成回溯，而非手动维护显式栈；“打通墙”仅为将对应格的枚举值由墙改为通路，不涉及位运算。算法伪代码见算法 1。
+
+\begin{algorithm}
+\caption{回溯法生成迷宫 DFS-Generate}
+\begin{algorithmic}[1]
+\Require 迷宫边长 $n$，当前格坐标 $(r,c)$
+\Ensure 一棵覆盖全部格点的生成树
+\State $grid[r][c] \gets Path$；记录快照
+\State $dirs \gets \{(-2,0),(2,0),(0,-2),(0,2)\}$
+\State 随机打乱 $dirs$ 的访问顺序
+\For{每个方向 $(dr,dc) \in dirs$}
+    \State $(nr,nc) \gets (r+dr, c+dc)$
+    \If{$(nr,nc)$ 在界内 \textbf{且} $grid[nr][nc]=Wall$}
+        \State 打通 $(r,c)$ 与 $(nr,nc)$ 之间的墙
+        \State $\textsc{DFS-Generate}(nr,nc)$ \Comment{递归回溯}
+    \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{复杂度分析.}\quad 每个格点恰被访问一次并置为通路，访问时对 4 个方向做常数时间检查，故递归总代价为 $O(n^2)$；网格初始化同为 $O(n^2)$，因此\textbf{时间复杂度为 $O(n^2)$}。空间上，网格存储占 $O(n^2)$，递归深度最坏为访问全部格点的一条链，即栈深 $O(n^2)$，故\textbf{空间复杂度为 $O(n^2)$}。
+
+\textbf{创新点.}\quad 采用随机方向序（Fisher–Yates 洗牌）而非固定优先级，使生成的迷宫在保持“长主干、少分支”特征的同时具有充分随机性；并将每步网格快照写入步骤序列，为上层提供无额外算法开销的动画回放能力。
+
+\subsection{贪心法（随机化 Kruskal 与并查集）}
+\textbf{算法原理.}\quad 将每个奇坐标格视为图的节点、相邻格之间的墙视为边，构成最小生成树问题。先收集全部内墙作为边集并随机打乱；依次取边，若其两端不属于同一连通分量则拆墙并合并两分量（贪心地接受不成环的边），直至得到生成树。连通性判定与合并由并查集完成，伪代码见算法 2。
+
+\begin{algorithm}
+\caption{随机化 Kruskal 生成迷宫 Kruskal-Generate}
+\begin{algorithmic}[1]
+\Require 迷宫边长 $n$
+\Ensure 一棵生成树对应的完美迷宫
+\State 在全部奇坐标处置通路；收集相邻格之间的所有墙为边集 $E$
+\State 随机打乱 $E$；并查集 $parent[i] \gets i$
+\For{每条边 $e=(u,v) \in E$}
+    \If{$\textsc{Find}(u) \neq \textsc{Find}(v)$}
+        \State $\textsc{Union}(u,v)$；打通 $e$ 对应的墙
+    \EndIf
+\EndFor
+\Function{Find}{$x$} \Comment{路径压缩}
+    \While{$parent[x] \neq x$}
+        \State $parent[x] \gets parent[parent[x]]$；$x \gets parent[x]$
+    \EndWhile
+    \State \Return $x$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{复杂度分析.}\quad 边数与节点数均为 $O(n^2)$。随机打乱为 $O(n^2)$；对每条边做一次并查集查询与合并，带路径压缩的并查集单次操作近似 $O(\alpha(n^2))$（$\alpha$ 为反阿克曼函数，实际可视为常数），故主循环为 $O(n^2\,\alpha(n^2))$。\textbf{时间复杂度为 $O(n^2\,\alpha(n^2))\approx O(n^2)$}，\textbf{空间复杂度为 $O(n^2)$}（网格与并查集数组）。
+
+\textbf{创新点.}\quad 以内联 lambda 形式实现带路径压缩的并查集，在 \texttt{Find} 时执行“路径减半”，实现简洁而高效；随机化边序使生成的迷宫呈现分支密集、死胡同多的“蛛网”结构，与回溯法形成鲜明对比（见第 5 节实验）。
+% __APPEND_GEN2__
+\subsection{分治法}
+\textbf{算法原理.}\quad 初始时整个内部区域全部连通。算法在当前矩形区域内选择一条偶数索引的行或列筑墙，并在墙上的某个奇数（格点）位置留出一个缺口以保证连通，随后对墙两侧的两个子区域递归执行相同操作，直至子区域尺寸小于 3 无法再分。为避免缺口被后续正交墙意外封堵，墙筑于偶数索引、缺口留于奇数索引。选择筑墙方向时按区域长宽比决策：过高则横切、过宽则竖切、近方形则随机。伪代码见算法 3。
+
+\begin{algorithm}
+\caption{分治法生成迷宫 Divide}
+\begin{algorithmic}[1]
+\Require 当前区域边界 $(r_1,c_1,r_2,c_2)$
+\Ensure 该区域内的迷宫墙体布局
+\State $h \gets r_2-r_1+1$；$w \gets c_2-c_1+1$
+\If{$h<3$ \textbf{且} $w<3$} \Return \EndIf
+\State 依长宽比与随机数决定横切或竖切
+\If{横切}
+    \State 在偶数行 $wallRow$ 筑整行墙；于奇数列 $gapCol$ 留缺口
+    \State $\textsc{Divide}(r_1,c_1,wallRow{-}1,c_2)$
+    \State $\textsc{Divide}(wallRow{+}1,c_1,r_2,c_2)$
+\Else
+    \State 在偶数列 $wallCol$ 筑整列墙；于奇数行 $gapRow$ 留缺口
+    \State $\textsc{Divide}(r_1,c_1,r_2,wallCol{-}1)$
+    \State $\textsc{Divide}(r_1,wallCol{+}1,r_2,c_2)$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{复杂度分析.}\quad 设区域面积为 $S=O(n^2)$。每次划分筑一道长度 $O(n)$ 的墙，递归树的每一层筑墙总长为 $O(n^2)$ 的常数比例，递归深度为 $O(\log n)$，由主定理 $T(S)=2T(S/2)+O(\sqrt{S})$ 可得筑墙总代价为 $O(n^2)$；叠加 $O(n^2)$ 的初始化，\textbf{时间复杂度为 $O(n^2)$}。递归深度 $O(\log n)$，网格占 $O(n^2)$，故\textbf{空间复杂度为 $O(n^2)$}。
+
+\textbf{创新点.}\quad “偶数筑墙、奇数缺口”的坐标约定从根本上杜绝了缺口被正交墙封堵的连通性破坏；按区域长宽比自适应选择切分方向，避免了纯随机切分产生的极端狭长区域，使迷宫走廊分布更均匀规整。
+
+\subsection{分支限界法（随机生长树）}
+\textbf{算法原理.}\quad 维护一个“前沿”格集合，初始仅含起始格。每次从前沿中\emph{随机}取一格，若其存在未访问邻居则随机选一个打通并将新格加入前沿，否则将该格移出前沿。此过程类似 Prim 算法的随机化生长，但以队列/集合的前沿扩展方式组织。伪代码见算法 4。
+
+\begin{algorithm}
+\caption{随机生长树生成迷宫 Grow}
+\begin{algorithmic}[1]
+\Require 迷宫边长 $n$
+\Ensure 一棵生成树对应的完美迷宫
+\State $frontier \gets \{(1,1)\}$；$grid[1][1] \gets Path$
+\While{$frontier \neq \varnothing$}
+    \State 从 $frontier$ 中随机取一格 $cur$
+    \State $U \gets cur$ 的未访问邻居集合
+    \If{$U = \varnothing$} 将 $cur$ 移出 $frontier$；\textbf{continue} \EndIf
+    \State 随机取 $cell \in U$；打通 $cur$ 与 $cell$ 之间的墙
+    \State $grid[cell] \gets Path$；将 $cell$ 加入 $frontier$
+    \If{$cur$ 已无未访问邻居} 将 $cur$ 移出 $frontier$ \EndIf
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{复杂度分析.}\quad 每个格点至多入前沿、出前沿各一次，每次处理时枚举 4 个邻居为常数时间，故核心生长过程为 $O(n^2)$。本实现以动态数组承载前沿并按下标随机删除，单次删除为 $O(|frontier|)$，最坏情形下使\textbf{时间复杂度为 $O(n^2\cdot|frontier|)$、上界 $O(n^4)$}；若改用交换删除可降为 $O(n^2)$。\textbf{空间复杂度为 $O(n^2)$}。
+
+\textbf{创新点.}\quad 与始终选择前沿中最“年轻”或最“年老”格的确定性生长不同，本算法\emph{随机}选取前沿格，从而在“长走廊”（类回溯）与“多分支”（类 Prim）之间取得折中，生成的迷宫兼具主干与支路，风格独特。
+% __APPEND_SEC4__
+% ================= 4 路径规划与博弈求解 =================
+\section{路径规划与博弈求解}
+
+\subsection{树形动态规划最优资源路径}
+\textbf{问题建模.}\quad 迷宫中散布金币（收益 $+v_c$）与陷阱（惩罚 $v_t<0$），要求出从起点到终点净收益最大的行走路径。该问题并非经典的“只能向右/下”网格 DP：迷宫含墙、起终点不在对角、且允许四向移动。关键观察是：第 3 节的四种生成算法均产出\emph{完美迷宫}，即一棵树——任意两点间路径唯一，故起点到终点存在唯一的\emph{主干道}，它是通关必经之路；而从主干道分叉出去的\emph{侧枝}是可选的，进入后须原路返回。于是最优路径 = 走完主干道 + 择优探索若干条净收益为正的侧枝。据此本文以树形动态规划求解：先 BFS 建树（求深度与父节点）并回溯标记主干道，再按 BFS 逆序做一趟后序遍历，自底向上计算每个子树的最优净收益。伪代码见算法 5。
+
+\begin{algorithm}
+\caption{树形动态规划最优收益 Tree-DP}
+\begin{algorithmic}[1]
+\Require 迷宫 $grid$（树），金币价值 $v_c$，陷阱价值 $v_t$
+\Ensure 起点子树最优净收益 $best[start]$ 及最优路径
+\State BFS 从起点建树：求 $depth$、$parent$ 与访问序 $order$
+\State 沿 $parent$ 从终点回溯到起点，标记主干道 $onMain[\cdot]$
+\For{$idx \gets |order|$ \textbf{downto} $1$} \Comment{逆序=后序：叶子$\to$根}
+    \State $(r,c) \gets order[idx]$
+    \State $best[r][c] \gets cellValue(r,c)$ \Comment{金币$+v_c$/陷阱$v_t$/否则$0$}
+    \For{每个子节点 $(nr,nc)$，即 $depth$ 更大的邻居}
+        \If{$onMain[nr][nc]$} \Comment{主干道子节点：必经}
+            \State $best[r][c] \gets best[r][c] + best[nr][nc]$
+        \ElsIf{$best[nr][nc] > 0$} \Comment{侧枝：仅正收益才进}
+            \State $best[r][c] \gets best[r][c] + best[nr][nc]$
+        \EndIf
+    \EndFor
+\EndFor
+\State 沿主干道从起点走向终点，于各分叉点递归进入正收益侧枝并返回，得最优路径
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{复杂度分析.}\quad 设树节点数（非墙格数）为 $V=O(n^2)$。BFS 建树与主干道标记均为 $O(V)$；后序遍历对每个节点仅访问其至多 4 个邻居一次，为 $O(V)$；路径重构沿树边行走亦为 $O(V)$。全过程\emph{一趟后序遍历}即完成，无需迭代收敛，故\textbf{时间复杂度为 $O(V)=O(n^2)$}。$best$、$depth$、$parent$、$onMain$ 各占 $O(n^2)$，\textbf{空间复杂度为 $O(n^2)$}。
+
+\textbf{创新点.}\quad 抓住“完美迷宫是树”这一结构本质，将带正负权的最优行走问题转化为树形 DP：主干道无条件计入、侧枝按“子树净收益是否为正”决定取舍，一趟后序遍历即得全局最优，避免了在一般图上迭代松弛的开销，天然达到线性时间；同时该 $best$ 表可直接叠加显示于每个格子，兼具可视化价值。
+
+\subsection{多 Boss 最少回合的状态空间搜索}
+\textbf{问题建模.}\quad 玩家拥有若干带冷却的技能（伤害 $d_i$、冷却 $cd_i$），每回合可释放一个冷却就绪的技能，需依次击败 $N$ 个 Boss（血量 $H_0,\dots,H_{N-1}$，击败前一个才打下一个），求击败全部 Boss 的最少回合数及技能序列。将一次战斗的局面抽象为状态 $(bi, hp, \mathbf{cd})$：$bi$ 为当前所打 Boss 的序号，$hp$ 为其剩余血量，$\mathbf{cd}$ 为各技能的剩余冷却。其中冷却向量以\emph{混合进制}编码为单个整数（技能 $i$ 占 $(cd_i{+}1)$ 进制的一位），再与 $(bi,hp)$ 一并打包为一维状态键。由于每释放一个技能恰推进一回合，回合数即状态图上的边数，故对初始状态做\emph{普通 BFS}，首次到达“全部击败”状态时的层数即为最少回合数。为加速，引入乐观下界：即便每回合都打出最大伤害 $\max_i d_i$，击败剩余全部血量仍至少需 $\lceil hp_{\text{remain}}/\max_i d_i\rceil$ 回合，据此剪去无望分支。伪代码见算法 6。
+
+\begin{algorithm}
+\caption{多 Boss 最少回合状态空间 BFS Boss-BFS}
+\begin{algorithmic}[1]
+\Require Boss 血量序列 $\{H_b\}$，技能集 $\{(d_i,cd_i)\}$
+\Ensure 最少回合数 $minRounds$ 及技能序列
+\State $maxd \gets \max_i d_i$；将冷却向量按混合进制编码为整数
+\State $s_0 \gets (bi{=}0,\ hp{=}H_0,\ \mathbf{cd}{=}\mathbf{0})$；$dist[s_0]\gets 0$；入队 $s_0$
+\While{队列非空}
+    \State 出队状态 $u=(bi,hp,cd)$，$r \gets dist[u]$
+    \State $hp_{\text{remain}} \gets hp + \sum_{b>bi} H_b$
+    \If{$r + \lceil hp_{\text{remain}}/maxd\rceil \geq minRounds$} \textbf{continue} \Comment{乐观下界剪枝}\EndIf
+    \For{每个冷却就绪的技能 $i$}
+        \State $hp' \gets hp - d_i$；$cd' \gets \textsc{Tick}(cd, i)$；$bi' \gets bi$
+        \If{$hp' \leq 0$}
+            \If{$bi{+}1 \geq N$} $minRounds \gets \min(minRounds, r{+}1)$；\textbf{continue}
+            \Else\ $bi' \gets bi{+}1$；$hp' \gets H_{bi'}$ \Comment{转下一个 Boss} \EndIf
+        \EndIf
+        \State $v \gets (bi',hp',cd')$
+        \If{$r{+}1 < dist[v]$} $dist[v]\gets r{+}1$；记录前驱；入队 $v$ \EndIf
+    \EndFor
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{复杂度分析.}\quad 状态由 $(bi,hp,\mathbf{cd})$ 唯一刻画，状态总数上界为 $N\cdot(H_{\max}{+}1)\cdot\prod_i(cd_i{+}1)$。BFS 对每个状态至多出队一次、每次枚举 $k$ 个技能，故\textbf{时间复杂度为多项式级 $O\!\big(k\cdot N\cdot H_{\max}\cdot\prod_i(cd_i{+}1)\big)$}；$dist$ 与前驱数组的规模即\textbf{空间复杂度，同为 $O\!\big(N\cdot H_{\max}\cdot\prod_i(cd_i{+}1)\big)$}。相较之下，不对状态去重、直接枚举技能释放序列的朴素做法为指数级 $O(k^{R})$（$R$ 为最优回合数），二者规模差距在实验中达三个数量级以上（见第 5 节图 4）。
+
+\textbf{创新点.}\quad 通过将“Boss 序号 + 剩余血量 + 冷却向量”编码为整数状态并去重，把原本指数级的技能序列枚举压缩为多项式规模的状态空间，再借普通 BFS 的层次性天然获得最少回合（最短路）保证；冷却以混合进制紧凑编码，既自然支持带冷却约束的技能调度，又统一支持多个 Boss 的顺序挑战；辅以可采纳的乐观下界剪枝进一步削减扩展规模。
+% __APPEND_SEC5__
+% ================= 5 实验与分析 =================
+\section{实验与分析}
+
+\subsection{实验环境与设置}
+实验在 Windows 11、MSYS2 UCRT64 g++（C++17，\texttt{-O2}）下进行。为保证可复现，将各算法核心逻辑以标准库（\texttt{std::vector}、\texttt{std::mt19937} 固定随机种子）等价重写，方向数组、开墙规则、并查集路径压缩、分治偶墙奇缺口、生长树前沿扩展、树形 DP 的 BFS 建树与后序遍历、Boss 状态编码与状态空间 BFS 及乐观下界剪枝均严格对照 Qt 源码实现。生成算法在尺寸 $n\in\{11,21,\dots,81\}$ 下各重复 20 次取均值；质量指标在 $n{=}41$ 下重复 40 次取均值；树形 DP 在各尺寸下重复 20 次；Boss 状态空间 BFS 与“朴素技能序列穷举”在血量 $H\in\{20,\dots,120\}$ 下对比扩展结点数。
+
+\subsection{生成算法的时间与结构对比}
+图 1 给出四种生成算法的生成时间随迷宫尺寸的变化。分治法因每层仅写入一整道墙、递归深度仅 $O(\log n)$，实测最快；分支限界（随机生长树）因前沿集合的随机选取与删除带来较高常数，实测最慢；DFS 与 Kruskal 居中，均随尺寸近似二次增长，与第 3 节复杂度分析一致。
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{fig_gen_time.pdf}}
+\zihao{5-}
+\centerline{图 1\quad 四种生成算法的生成时间对比}
+\label{fig:gentime}
+\end{figure}
+
+四种算法均生成完美迷宫（树结构），故平均度数恒约为 2、唯一通路占比恒为 1，这两项无区分度；真正的区分在于\emph{度数分布}。图 2 给出 $n{=}41$ 时的死胡同数、岔路口数与最短路径长度。DFS 主干道明显更长（路径长度约 314）、死胡同最少（约 42），呈“长廊型”；Kruskal、分治、分支限界则死胡同、岔路口更多（死胡同均在 100 以上），呈“茂密型”，更具探索分支。
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{fig_gen_quality.pdf}}
+\zihao{5-}
+\centerline{图 2\quad 四种生成算法的结构特征对比（$n{=}41$）}
+\label{fig:quality}
+\end{figure}
+
+表 2 给出各算法结构特征的具体数值。DFS 最短路径长度（314.2）约为其余三种（81--149）的 2--4 倍，死胡同数（42.2）仅约为 Kruskal（122.0）的三分之一，印证了 DFS 以"少量长走廊"为主的特征；Kruskal 死胡同与岔路口数量均最多，呈"茂密蛛网"结构；分治法岔路口数居中，走廊分布均匀；随机生长树最短路径最短（81.3），表明主干道被切分得最碎。这四种截然不同的结构特征为玩家提供了多样化的游戏体验。
+
+\begin{table}[htbp]
+\centering{\bf 表 2\quad 四种算法的迷宫结构特征（$n{=}41$，30次均值）}
+\vspace{-2mm}
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+算法 & 最短路径长 & 死胡同数 & 岔路口数 \\
+\hline
+回溯法 (DFS)     & 314.2 & 42.2  & 39.6  \\
+贪心 (Kruskal) & 113.1 & 122.0 & 104.7 \\
+分治法            & 148.6 & 104.9 & 93.6  \\
+分支限界(生长树) & 81.3  & 109.0 & 97.9  \\
+\bottomrule
+\end{tabular}
+\label{tab:quality}
+\end{center}
+\end{table}
+
+\subsection{树形 DP 求解与 Boss 状态搜索规模}
+图 3 给出树形 DP 最优资源路径的求解时间随尺寸的变化，曲线随尺寸平滑上升。由于算法仅需一趟后序遍历、代价线性于树节点数（即非墙格数，$n{=}81$ 时约 3201 个节点），实测求解时间在 $n{=}81$ 时也仅约 0.17 ms，印证了第 4 节“一趟后序遍历达到线性时间 $O(V)=O(n^2)$”的分析。
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{fig_dp_time.pdf}}
+\zihao{5-}
+\centerline{图 3\quad 树形动态规划最优资源路径求解时间}
+\label{fig:dptime}
+\end{figure}
+
+图 4（纵轴对数）对比了本文状态空间 BFS 与朴素技能序列穷举的扩展结点数。随 Boss 血量增大，朴素穷举因不对状态去重而呈指数爆炸（$H{=}120$ 时达 $2.19\times10^6$），而状态空间 BFS 因状态去重与乐观下界剪枝仅扩展数百个结点，二者相差三个数量级以上，直观印证了“将指数级序列枚举压缩为多项式级状态搜索”的分析。
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{fig_boss_pruning.pdf}}
+\zihao{5-}
+\centerline{图 4\quad 状态空间 BFS 与朴素穷举扩展结点数对比}
+\label{fig:boss}
+\end{figure}
+
+表 3 列出了部分血量点的实测扩展结点数与求解时间。$H{=}50$ 时，朴素穷举扩展 674 个结点，状态空间 BFS 仅 92 个（约 7.3×）；$H{=}100$ 时朴素穷举达 18.4 万结点，状态空间 BFS 仅 326 个（约 565×）；$H{=}120$ 时朴素穷举升至 219 万结点、耗时约 174 ms，而状态空间 BFS 仅扩展 431 个结点、用时约 0.21 ms，且其规模随血量近乎线性增长，充分展示了状态编码去重带来的多项式级效率。
+
+\begin{table}[htbp]
+\centering{\bf 表 3\quad 状态空间 BFS 与朴素穷举的扩展结点数及时间}
+\vspace{-2mm}
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$H$ & BFS结点 & 穷举结点 & BFS(ms) & 穷举(ms) \\
+\hline
+ 40 &    55 &       224 &  0.020 &    0.020 \\
+ 60 &   129 &     1\,905 &  0.052 &    0.148 \\
+ 80 &   219 &    15\,499 &  0.088 &    1.427 \\
+100 &   326 &   184\,298 &  0.138 &   13.959 \\
+120 &   431 & 2\,192\,985 &  0.206 &  173.584 \\
+\bottomrule
+\end{tabular}
+\vspace{1mm}
+{\zihao{6} 状态空间 BFS 的扩展结点数受状态总数上界约束，随血量近乎线性}
+\label{tab:boss}
+\end{center}
+\end{table}
+
+\subsection{复杂度汇总}
+表 1 汇总了六个算法的时间与空间复杂度。其中 $n$ 为迷宫边长，$V=O(n^2)$ 为非墙格数，$\alpha(\cdot)$ 为并查集反 Ackermann 函数，$k$ 为技能数，$N$ 为 Boss 个数，$H$ 为 Boss 最大血量，$P=\prod_i(cd_i{+}1)$ 为冷却状态组合数。
+
+\begin{table}[htbp]
+\centering{\bf 表 1\quad 六个算法的复杂度汇总}
+\vspace{-2mm}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+算法 & 时间复杂度 & 空间复杂度 \\
+\hline
+回溯法(DFS) & $O(n^2)$ & $O(n^2)$ \\
+贪心(Kruskal) & $O(n^2\,\alpha(n))$ & $O(n^2)$ \\
+分治法 & $O(n^2\log n)$ & $O(n^2)$ \\
+分支限界(生长树) & $O(n^2)$ 均摊 & $O(n^2)$ \\
+树形DP(资源路径) & $O(V)=O(n^2)$ & $O(n^2)$ \\
+Boss 状态空间BFS & $O(k\,N\,H\,P)$ & $O(N\,H\,P)$ \\
+\bottomrule
+\end{tabular}
+\label{tab:complexity}
+\end{center}
+\end{table}
+% ================= 6 结论 =================
+\section{结论}
+本文以“算法驱动的迷宫探险游戏”为载体，在统一的 \texttt{Maze} 抽象基类与快照式动画框架下，实现并对比了回溯(DFS)、贪心(随机化 Kruskal)、分治、分支限界(随机生长树)四种迷宫生成算法，并进一步实现了基于树结构的动态规划最优资源路径求解与多 Boss 战斗的状态空间搜索求解。对每个算法均给出了原理、伪代码、时空复杂度推导与创新点，并通过等价重写的独立测量程序获得了真实实验数据：分治法生成最快、分支限界最慢，DFS 迷宫呈长廊型而其余三种呈茂密型；树形 DP 一趟后序遍历即达线性时间；Boss 状态空间 BFS 为多项式规模，其扩展结点数相比朴素技能序列穷举削减三个数量级以上。
+
+本文的主要创新在于：（1）统一抽象基类 + \texttt{Step} 快照机制，实现算法与可视化的完全解耦；（2）将贪心 Kruskal、分治、生长树等经典范式统一改造为迷宫生成器，并在同一框架下横向对比；（3）抓住完美迷宫为树的结构本质，提出主干道必经、侧枝按净收益取舍的树形资源路径 DP，一趟后序遍历即得全局最优，区别于经典网格 DP；（4）将多 Boss 战斗建模为 $(bi,hp,\mathbf{cd})$ 状态空间搜索，以混合进制编码冷却、普通 BFS 保证最短回合，并辅以 $\lceil H/d_{\max}\rceil$ 乐观下界剪枝，把指数级序列枚举压缩为多项式规模。
+
+已知局限包括：树形 DP 的严格最优性依赖迷宫为树的性质，对含环迷宫需另行处理；生长树的前沿采用线性删除，常数较大；Boss 状态空间的规模随血量与冷却组合数增长，在极端参数下仍可能较大。未来可引入支持非树形迷宫的全局最优路径算法、更紧的下界与启发式，以及图形化关卡编辑等。
+
+\vspace{3mm}
+\centerline{\bf 参 考 文 献}
+\begin{thebibliography}{99}
+\zihao{5-}\addtolength{\itemsep}{-0.6em}
+\vspace{1.5mm}
+\bibitem[1]{ref1} Cormen T H, Leiserson C E, Rivest R L, Stein C. Introduction to Algorithms. 3rd Edition. Cambridge: MIT Press, 2009
+\bibitem[2]{ref2} Buck J. Mazes for Programmers: Code Your Own Twisty Little Passages. Raleigh: Pragmatic Bookshelf, 2015
+\bibitem[3]{ref3} Prim R C. Shortest connection networks and some generalizations. The Bell System Technical Journal, 1957, 36(6): 1389-1401
+\bibitem[4]{ref4} Kruskal J B. On the shortest spanning subtree of a graph and the traveling salesman problem. Proceedings of the American Mathematical Society, 1956, 7(1): 48-50
+\bibitem[5]{ref5} Tarjan R E. Efficiency of a good but not linear set union algorithm. Journal of the ACM, 1975, 22(2): 215-225
+\bibitem[6]{ref6} Land A H, Doig A G. An automatic method of solving discrete programming problems. Econometrica, 1960, 28(3): 497-520
+\bibitem[7]{ref7} Bellman R. Dynamic Programming. Princeton: Princeton University Press, 1957
+\bibitem[8]{ref8} Hart P E, Nilsson N J, Raphael B. A formal basis for the heuristic determination of minimum cost paths. IEEE Transactions on Systems Science and Cybernetics, 1968, 4(2): 100-107
+\bibitem[9]{ref9} The Qt Company. Qt 6 Documentation. https://doc.qt.io/qt-6/, 2024
+\end{thebibliography}
+
+\end{CJK*}
+\end{document}

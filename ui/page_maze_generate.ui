@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>page_maze_generate</class>
+ <widget class="QWidget" name="page_maze_generate">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>960</width><height>720</height></rect>
+  </property>
+  <property name="windowTitle"><string>迷宫生成</string></property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <property name="spacing"><number>8</number></property>
+   <property name="leftMargin"><number>8</number></property>
+   <property name="topMargin"><number>8</number></property>
+   <property name="rightMargin"><number>8</number></property>
+   <property name="bottomMargin"><number>8</number></property>
+   <!-- Top bar -->
+   <item>
+    <layout class="QHBoxLayout" name="topBar">
+     <item>
+      <widget class="QPushButton" name="btn_back">
+       <property name="minimumSize"><size><width>80</width><height>30</height></size></property>
+       <property name="maximumSize"><size><width>80</width><height>30</height></size></property>
+       <property name="text"><string>← 返回</string></property>
+      </widget>
+     </item>
+     <item><spacer name="spacer_top"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+    </layout>
+   </item>
+   <!-- Algorithm + Params row -->
+   <item>
+    <layout class="QHBoxLayout" name="controlRow">
+     <property name="spacing"><number>10</number></property>
+     <item>
+      <widget class="QGroupBox" name="group_algorithm">
+       <property name="title"><string>算法选择</string></property>
+       <property name="minimumSize"><size><width>180</width><height>0</height></size></property>
+       <layout class="QVBoxLayout" name="algoLayout">
+        <item><widget class="QRadioButton" name="rb_divide"><property name="text"><string>分治法</string></property><property name="checked"><bool>true</bool></property></widget></item>
+        <item><widget class="QRadioButton" name="rb_greedy"><property name="text"><string>贪心(MST)</string></property></widget></item>
+        <item><widget class="QRadioButton" name="rb_backtrack"><property name="text"><string>回溯(DFS)</string></property></widget></item>
+        <item><widget class="QRadioButton" name="rb_branchBound"><property name="text"><string>分支限界(BFS)</string></property></widget></item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="group_params">
+       <property name="title"><string>参数设置</string></property>
+       <layout class="QGridLayout" name="paramsGrid">
+        <property name="spacing"><number>8</number></property>
+        <item row="0" column="0"><widget class="QLabel" name="label_size"><property name="text"><string>迷宫尺寸：</string></property></widget></item>
+        <item row="0" column="1"><widget class="QSpinBox" name="spin_size"><property name="minimum"><number>5</number></property><property name="maximum"><number>51</number></property><property name="singleStep"><number>2</number></property><property name="value"><number>15</number></property></widget></item>
+        <item row="1" column="0"><widget class="QLabel" name="label_coins"><property name="text"><string>金币数量：</string></property></widget></item>
+        <item row="1" column="1"><widget class="QSpinBox" name="spin_coins"><property name="minimum"><number>0</number></property><property name="maximum"><number>50</number></property><property name="value"><number>8</number></property></widget></item>
+        <item row="2" column="0"><widget class="QLabel" name="label_traps"><property name="text"><string>陷阱数量：</string></property></widget></item>
+        <item row="2" column="1"><widget class="QSpinBox" name="spin_traps"><property name="minimum"><number>0</number></property><property name="maximum"><number>50</number></property><property name="value"><number>6</number></property></widget></item>
+        <item row="0" column="2" rowspan="3">
+         <widget class="QPushButton" name="btn_generate">
+          <property name="minimumSize"><size><width>130</width><height>80</height></size></property>
+          <property name="text"><string>生成迷宫</string></property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <!-- Maze + List row -->
+   <item>
+    <layout class="QHBoxLayout" name="contentRow">
+     <property name="spacing"><number>10</number></property>
+     <item>
+      <widget class="MazeGridWidget" name="widget_maze" native="true">
+       <property name="minimumSize"><size><width>400</width><height>400</height></size></property>
+       <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>1</horstretch><verstretch>1</verstretch></sizepolicy></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="group_mazeList">
+       <property name="title"><string>已生成迷宫列表</string></property>
+       <property name="minimumSize"><size><width>460</width><height>0</height></size></property>
+       <layout class="QVBoxLayout" name="mazeListLayout">
+        <item>
+         <widget class="QTableWidget" name="table_mazeList">
+          <property name="minimumSize"><size><width>0</width><height>200</height></size></property>
+          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+          <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+          <attribute name="verticalHeaderDefaultSectionSize"><number>35</number></attribute>
+          <row><property name="text"><string/></property></row>
+          <row><property name="text"><string/></property></row>
+          <row><property name="text"><string/></property></row>
+          <row><property name="text"><string/></property></row>
+          <column><property name="text"><string>算法</string></property></column>
+          <column><property name="text"><string>尺寸</string></property></column>
+          <column><property name="text"><string>状态</string></property></column>
+          <column><property name="text"><string>查看</string></property></column>
+          <column><property name="text"><string>生成</string></property></column>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btn_generateAll">
+          <property name="minimumSize"><size><width>0</width><height>40</height></size></property>
+          <property name="text"><string>一键生成全部四种</string></property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <!-- Replay bar -->
+   <item>
+    <layout class="QHBoxLayout" name="replayBar">
+     <item><widget class="QPushButton" name="btn_stepFirst"><property name="minimumSize"><size><width>35</width><height>35</height></size></property><property name="maximumSize"><size><width>35</width><height>35</height></size></property><property name="text"><string>⏮</string></property></widget></item>
+     <item><widget class="QPushButton" name="btn_stepPrev"><property name="minimumSize"><size><width>50</width><height>35</height></size></property><property name="maximumSize"><size><width>50</width><height>35</height></size></property><property name="text"><string>◀步</string></property></widget></item>
+     <item><widget class="QPushButton" name="btn_stepNext"><property name="minimumSize"><size><width>50</width><height>35</height></size></property><property name="maximumSize"><size><width>50</width><height>35</height></size></property><property name="text"><string>步▶</string></property></widget></item>
+     <item><widget class="QPushButton" name="btn_stepLast"><property name="minimumSize"><size><width>35</width><height>35</height></size></property><property name="maximumSize"><size><width>35</width><height>35</height></size></property><property name="text"><string>⏭</string></property></widget></item>
+     <item><widget class="QPushButton" name="btn_autoPlay"><property name="minimumSize"><size><width>100</width><height>35</height></size></property><property name="maximumSize"><size><width>100</width><height>35</height></size></property><property name="text"><string>▶ 自动播放</string></property></widget></item>
+     <item><widget class="QSlider" name="slider_progress"><property name="minimumSize"><size><width>200</width><height>0</height></size></property><property name="maximum"><number>100</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+     <item><widget class="QLabel" name="label_stepInfo"><property name="minimumSize"><size><width>150</width><height>0</height></size></property><property name="text"><string>就绪</string></property></widget></item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>MazeGridWidget</class><extends>QWidget</extends><header>ui/widgets/maze_grid_widget.h</header><container>1</container></customwidget>
+ </customwidgets>
+ <resources/><connections/>
+</ui>
